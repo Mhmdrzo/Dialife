@@ -1,5 +1,3 @@
-using Contracts;
-
 namespace Api.Middlewares;
 
 public sealed class GlobalExceptionHandlingMiddleware(

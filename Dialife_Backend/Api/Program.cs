@@ -83,7 +83,6 @@ try
     app.UseAuthorization();
     app.UseStaticFiles();
     app.MapControllers();
-    app.MapMcp("/mcp");
 
     app.Run();
 }

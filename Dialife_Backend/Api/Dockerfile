@@ -28,11 +28,6 @@ RUN dotnet publish "Api.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 
-# Magick.NET (ImageMagick) requires OpenMP on Linux
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends libgomp1 \
-    && rm -rf /var/lib/apt/lists/*
-
 WORKDIR /app
 EXPOSE 8080
 

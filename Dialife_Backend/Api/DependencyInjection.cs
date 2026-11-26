@@ -1,4 +1,3 @@
-using Api.McpTools;
 using Api.Services;
 using Application.Common.Auth;
 using Application.Common.Interfaces;
@@ -58,10 +57,6 @@ public static class DependencyInjection
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUserProvider, CurrentUserProvider>();
-
-        services.AddMcpServer()
-            .WithHttpTransport()
-            .WithToolsFromAssembly(typeof(DialifeTools).Assembly);
 
         services.AddAuthorizationBuilder()
             .AddPolicy(AuthPolicies.User, policy =>

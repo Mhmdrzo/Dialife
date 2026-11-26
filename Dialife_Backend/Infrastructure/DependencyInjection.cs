@@ -4,7 +4,6 @@ using Application.Common.Interfaces;
 using Application.Contracts.Infrastracture.UsersManagement;
 using Infrastructure.Adapters.SmsAdapter;
 using Infrastructure.Auth;
-using Infrastructure.FileStorage;
 using Infrastructure.Persistance.DbContexts;
 using Infrastructure.Persistance.Interceptors;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -24,10 +23,7 @@ public static class DependencyInjection
         services.AddPersistance(configuration)
             .AddMemoryCache()
             .AddJwtAuthentication(configuration)
-            .AddSingletons()
-            .AddFileStorage(configuration)
-            .AddImageProcessor(configuration)
-            .AddSmsProvider(configuration);
+            .AddSingletons();
 
         return services;
     }
@@ -85,49 +81,6 @@ public static class DependencyInjection
         services.AddSingleton<IOtpService, MemoryCacheOtpStore>();
         services.AddSingleton<ITokenService, TokenService>();
         services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
-
-        return services;
-    }
-
-    private static IServiceCollection AddFileStorage(this IServiceCollection services, IConfiguration configuration)
-    {
-        services.Configure<S3Options>(configuration.GetSection("S3"));
-
-        services.AddSingleton<IAmazonS3>(sp =>
-        {
-            var options = sp.GetRequiredService<IOptions<S3Options>>().Value;
-
-            var config = new AmazonS3Config
-            {
-                ServiceURL = options.Endpoint,
-                ForcePathStyle = true,
-                // AWS SDK v4 enables flexible checksums by default, which some
-                // S3-compatible servers (e.g. SeaweedFS) do not support.
-                RequestChecksumCalculation = RequestChecksumCalculation.WHEN_REQUIRED,
-                ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED
-            };
-
-            var creds = new BasicAWSCredentials(options.AccessKey, options.SecretKey);
-            return new AmazonS3Client(creds, config);
-        });
-
-        services.AddSingleton<IFileStorage, S3FileStorage>();
-
-        return services;
-    }
-
-    private static IServiceCollection AddImageProcessor(this IServiceCollection services, IConfiguration configuration)
-    {
-        services.Configure<Infrastructure.Services.ImageOptimizerOptions>(configuration.GetSection("ImageOptimization"));
-        services.AddSingleton<IImageOptimizer, Infrastructure.Services.ImageOptimizer>();
-
-        return services;
-    }
-
-    private static IServiceCollection AddSmsProvider(this IServiceCollection services, IConfiguration configuration)
-    {
-        services.Configure<KavenegarOptions>(configuration.GetSection(KavenegarOptions.SectionName));
-        services.AddScoped<ISmsAdapter, KavenegarSmsAdapter>();
 
         return services;
     }

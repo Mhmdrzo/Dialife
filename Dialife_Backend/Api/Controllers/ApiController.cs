@@ -1,4 +1,3 @@
-using Contracts;
 using ErrorOr;
 
 namespace Api.Controllers;
