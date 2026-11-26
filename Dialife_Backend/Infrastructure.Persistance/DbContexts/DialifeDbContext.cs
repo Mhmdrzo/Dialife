@@ -1,0 +1,28 @@
+using Application.Common.Interfaces;
+using Domain.Common;
+
+namespace Infrastructure.Persistance.DbContexts;
+
+/// <summary>
+/// Dialife database context.
+/// Unlike Crooch, this context does not publish domain events after saving and
+/// does not depend on the eventual-consistency middleware or the message bus.
+/// </summary>
+public class DialifeDbContext(DbContextOptions<DialifeDbContext> options) : DbContext(options), IDbContext
+{
+    public new DbSet<TEntity> Set<TEntity>() where TEntity : class, IEntity
+    {
+        return base.Set<TEntity>();
+    }
+
+    public async Task<int> ExecuteSqlInterpolatedAsync(FormattableString sql, CancellationToken cancellationToken = default)
+    {
+        return await Database.ExecuteSqlInterpolatedAsync(sql, cancellationToken);
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(DialifeDbContext).Assembly);
+        base.OnModelCreating(modelBuilder);
+    }
+}

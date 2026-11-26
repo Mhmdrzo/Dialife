@@ -1,0 +1,6 @@
+@Dialife_HostAddress = http://localhost:5080
+
+GET {{Dialife_HostAddress}}/Start/Index
+Accept: application/json
+
+###

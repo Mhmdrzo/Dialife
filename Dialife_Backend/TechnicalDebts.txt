@@ -1,0 +1,3 @@
+OtpStore is using in-memory storage.
+
+Add a mechanism to invalidate cached reference data.

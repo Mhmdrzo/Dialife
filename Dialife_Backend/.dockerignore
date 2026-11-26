@@ -1,0 +1,12 @@
+**/.git
+**/.git*/**
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/*.log
+**/*.user
+**/*.lock.json
+**/node_modules/
+**/dist/
+**/coverage/
