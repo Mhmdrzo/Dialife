@@ -1,0 +1,62 @@
+const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:5080"
+).replace(/\/$/, "");
+
+interface ApiResponse<T> {
+  isSuccess: boolean;
+  data: T | null;
+  errors: string[];
+}
+
+export class ApiError extends Error {
+  readonly status?: number;
+
+  constructor(message: string, status?: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+/**
+ * Calls a Dialife API endpoint and unwraps the shared ApiResponse envelope.
+ */
+export async function apiGet<T>(
+  path: string,
+  init?: RequestInit,
+): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    cache: "no-store",
+    ...init,
+  });
+
+  let payload: ApiResponse<T> | null = null;
+
+  try {
+    payload = (await response.json()) as ApiResponse<T>;
+  } catch {
+    // The response was not JSON; handled below with a generic message.
+  }
+
+  if (!response.ok || !payload?.isSuccess || payload.data == null) {
+    const message =
+      payload?.errors?.filter(Boolean).join("، ") ||
+      "دریافت اطلاعات از سرور ممکن نشد.";
+
+    throw new ApiError(message, response.status);
+  }
+
+  return payload.data;
+}
+
+export function getApiErrorMessage(error: unknown): string {
+  if (error instanceof ApiError) {
+    return error.message;
+  }
+
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+
+  return "خطای غیرمنتظره‌ای رخ داد. لطفاً دوباره تلاش کنید.";
+}

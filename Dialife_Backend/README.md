@@ -52,6 +52,15 @@ Swagger: `http://localhost:44359/swagger/index.html`
 
 Health check: `http://localhost:44359/Start/Index`
 
+## Educational contents
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/Contents/GetContents` | List of educational contents with tags and a short summary |
+| `GET` | `/Contents/GetContent/{id}` | Full text of one educational content |
+
+The education tables are created by the `AddEducationContents` migration.
+
 ## Configuration
 
 Copy `.env.example` to `.env` and update the SQL Server, JWT and S3 credentials

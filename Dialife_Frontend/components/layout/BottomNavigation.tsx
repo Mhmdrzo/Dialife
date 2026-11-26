@@ -52,7 +52,8 @@ export default function BottomNavigation() {
       <div className="mx-auto grid h-[68px] max-w-md grid-cols-6 items-center px-1">
         {navigationItems.map((item) => {
           const Icon = item.icon;
-          const active = pathname === item.href;
+          const active =
+            pathname === item.href || pathname.startsWith(`${item.href}/`);
 
           return (
             <Link

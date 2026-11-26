@@ -1,5 +1,6 @@
 using Application.Common.Interfaces;
 using Domain.Common;
+using Domain.Entities;
 
 namespace Infrastructure.Persistance.DbContexts;
 
@@ -10,6 +11,12 @@ namespace Infrastructure.Persistance.DbContexts;
 /// </summary>
 public class DialifeDbContext(DbContextOptions<DialifeDbContext> options) : DbContext(options), IDbContext
 {
+    public DbSet<Content> Contents => Set<Content>();
+
+    public DbSet<ContentTag> ContentTags => Set<ContentTag>();
+
+    public DbSet<ContentInTag> ContentInTags => Set<ContentInTag>();
+
     public new DbSet<TEntity> Set<TEntity>() where TEntity : class, IEntity
     {
         return base.Set<TEntity>();
