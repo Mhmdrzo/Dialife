@@ -1,5 +1,3 @@
-using Amazon.Runtime;
-using Amazon.S3;
 using Application.Common.Interfaces;
 using Application.Contracts.Infrastracture.UsersManagement;
 using Infrastructure.Adapters.SmsAdapter;
@@ -10,7 +8,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
