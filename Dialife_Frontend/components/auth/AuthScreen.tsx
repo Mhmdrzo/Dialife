@@ -77,6 +77,10 @@ export function AuthScreen() {
             })}
           </div>
 
+          <Alert variant="info" className="mt-md">
+            ورود سریع با کد ملی یا شماره همراه ثبت‌شده در مرکز.
+          </Alert>
+
           {tab === "login" ? <LoginPanel /> : <RegisterPanel />}
         </Card>
 

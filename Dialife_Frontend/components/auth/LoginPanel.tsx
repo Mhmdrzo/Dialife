@@ -27,17 +27,12 @@ export function LoginPanel() {
             isLoading={flow.isLoading}
             submitLabel="دریافت کد تایید"
             footer={
-              <FormLinks>
-                <FormLink
-                  tone="primary"
-                  onClick={() => flow.goTo("password")}
-                >
-                  ورود با رمز عبور
-                </FormLink>
-                <FormLink onClick={() => flow.goTo("forgot")}>
-                  رمز عبور را فراموش کرده‌ام
-                </FormLink>
-              </FormLinks>
+              <FormLink
+                tone="primary"
+                onClick={() => flow.goTo("password")}
+              >
+                ورود با رمز عبور
+              </FormLink>
             }
           />
         ) : null}
@@ -65,9 +60,14 @@ export function LoginPanel() {
             onSubmit={flow.loginWithPassword}
             isLoading={flow.isLoading}
             footer={
-              <FormLink onClick={() => flow.goTo("quick")}>
-                ورود با کد یک‌بار مصرف
-              </FormLink>
+              <FormLinks>
+                <FormLink onClick={() => flow.goTo("quick")}>
+                  ورود با کد یک‌بار مصرف
+                </FormLink>
+                <FormLink onClick={() => flow.goTo("forgot")}>
+                  رمز عبور را فراموش کرده‌ام
+                </FormLink>
+              </FormLinks>
             }
           />
         ) : null}
