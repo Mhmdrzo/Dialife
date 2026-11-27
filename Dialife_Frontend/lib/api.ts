@@ -1,3 +1,5 @@
+import { getPatientToken } from "@/lib/auth";
+
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:5080"
 ).replace(/\/$/, "");
@@ -20,6 +22,16 @@ export class ApiError extends Error {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
+
+  // Always send the stored bearer token unless the caller provided one.
+  // Without this, a single forgotten header makes the API answer 401.
+  if (!headers.has("Authorization")) {
+    const token = getPatientToken();
+
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+  }
 
   if (init?.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");

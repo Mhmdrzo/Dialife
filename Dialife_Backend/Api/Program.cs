@@ -78,7 +78,16 @@ try
 
     app.UseOutputCache();
     app.UseCors("AllowAll");
-    app.UseHttpsRedirection();
+
+    // In development the API is reached over plain HTTP (e.g. the frontend's
+    // NEXT_PUBLIC_API_BASE_URL=http://localhost:5080). Redirecting to HTTPS here
+    // makes the browser follow a cross-origin 307, which drops the Authorization
+    // header and turns authenticated calls into 401s.
+    if (!app.Environment.IsDevelopment())
+    {
+        app.UseHttpsRedirection();
+    }
+
     app.UseAuthentication();
     app.UseAuthorization();
     app.UseStaticFiles();

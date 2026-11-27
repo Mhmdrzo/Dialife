@@ -58,7 +58,6 @@ export function usePatientProfile() {
       try {
         const data = await apiGet<PatientProfile>("/Patients/GetProfile", {
           signal: controller.signal,
-          headers: { Authorization: `Bearer ${storedAuth.token}` },
         });
 
         if (!controller.signal.aborted) {
@@ -130,7 +129,6 @@ export function usePatientProfile() {
           bloodGroup: values.bloodGroup || null,
           address: values.address.trim() || null,
         },
-        { headers: { Authorization: `Bearer ${auth.token}` } },
       );
 
       const updatedAuth = {
@@ -177,11 +175,7 @@ export function usePatientProfile() {
     setIsLoading(true);
 
     try {
-      await apiPost<unknown>(
-        "/Patients/SetPassword",
-        { password },
-        { headers: { Authorization: `Bearer ${auth.token}` } },
-      );
+      await apiPost<unknown>("/Patients/SetPassword", { password });
 
       const updatedProfile = { ...profile, hasPassword: true };
       const updatedAuth = { ...auth, hasPassword: true };

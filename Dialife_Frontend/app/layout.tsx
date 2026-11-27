@@ -29,6 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang={lang}
       dir={direction}
+      data-scroll-behavior="smooth"
       className={`${vazirmatn.variable} ${vazirmatn.className}`}
     >
       <body className="antialiased">{children}</body>
