@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Activity, CheckCircle2, Plus } from "lucide-react";
 
-import { Alert, Card, Heading, Text } from "@/components/ui";
+import { Card, Heading, Text } from "@/components/ui";
 import { getPatientAuth } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 

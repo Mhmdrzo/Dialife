@@ -81,7 +81,7 @@ export function LoginPanel() {
             isLoading={flow.isLoading}
             submitLabel="دریافت کد بازیابی"
             footer={
-              <FormLink onClick={() => flow.goTo("quick")}>
+              <FormLink onClick={() => flow.goTo("password")}>
                 بازگشت به ورود
               </FormLink>
             }
@@ -111,7 +111,7 @@ export function LoginPanel() {
             onConfirmPasswordChange={flow.setConfirmNewPassword}
             onSubmit={flow.resetPassword}
             isLoading={flow.isLoading}
-            onBack={() => flow.goTo("quick")}
+            onBack={() => flow.goTo("password")}
           />
         ) : null}
       </div>

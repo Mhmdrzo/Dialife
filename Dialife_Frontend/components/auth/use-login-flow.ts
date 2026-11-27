@@ -22,7 +22,7 @@ export function useLoginFlow() {
   const { isLoading, error, notice, setError, setNotice, clearFeedback, run } =
     useAsyncAction();
 
-  const [step, setStep] = useState<LoginStep>("quick");
+  const [step, setStep] = useState<LoginStep>("password");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
