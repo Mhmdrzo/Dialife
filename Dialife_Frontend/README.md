@@ -1,8 +1,8 @@
 # DiaLife Frontend
 
-Frontend foundation for DiaLife — a Persian, RTL-first clinical companion. This stage
-contains the design system and reusable primitives only; product screens, dashboards,
-authentication and API integration are intentionally out of scope.
+Frontend for DiaLife — a Persian, RTL-first clinical companion. It contains the
+application shell, patient authentication, profile management, the education library and
+placeholder routes for the remaining clinical features.
 
 ## Stack
 
@@ -28,22 +28,27 @@ npm run build
 app/
   layout.tsx              # <html lang="fa" dir="rtl">, font, metadata
   globals.css             # canonical design tokens + base styles
-  (app)/                  # application route group
+  page.tsx                # authentication screen at /
+  (app)/                  # authenticated application route group
     layout.tsx            # AppShell: header + main + bottom navigation
-    page.tsx              # redirects / to /dashboard
-    dashboard/            # product routes (temporary placeholder pages)
+    error.tsx             # route-level error boundary
+    dashboard/            # placeholder routes
     monitor/
     medications-nutrition/
     dialysis-sessions/
-    education/
+    education/            # list + [id] detail
     profile/
 components/
-  ui/                     # primitives: Button, Card, Input, Badge, Typography, Container
-  layout/                 # AppHeader, BottomNavigation, PageContainer, AppShell
-config/                   # site metadata, navigation, locale
-hooks/                    # client-side React hooks
-lib/                      # cn(), direction(), Persian number formatting
-types/                    # shared types
+  ui/                     # primitives: Button, Card, Input/Select/Textarea, Badge,
+                          # Typography, Alert, Skeleton, StateCard
+  layout/                 # AppShell, AppHeader, BottomNavigation
+  auth/                   # auth screen, panels, forms, login/register state hooks
+  profile/                # profile view, identity/password cards, profile hook
+  education/              # content list, detail, tags
+config/                   # site metadata, profile/jalali constants
+hooks/                    # reusable client hooks (async action, API query)
+lib/                      # cn(), API client, auth storage, formatting, Jalali dates
+types/                    # shared API and UI types
 docs/design-decisions.md  # canonical token mapping and conflict resolutions
 ```
 
@@ -69,13 +74,11 @@ The rationale for conflicting values in `DESIGN.md`, and the full canonical mapp
 - `lang="fa"` and `dir="rtl"` are set in the root layout from `config/site.ts`.
 - Use logical utilities: `ms-*` / `me-*`, `ps-*` / `pe-*`, `start-*` / `end-*`,
   `text-start` / `text-end`, `border-s` / `border-e`.
-- Use `Container` for outer margins and the `layout-grid` utility for the 4/8/12
-  responsive page grid.
+- The application shell is constrained to the mobile `max-w-md` content column, so
+  responsive outer margins are applied inside `AppShell`.
 - Never use `ml-*`, `mr-*`, `left-*` or `right-*` for directional layout.
 - Format numbers with `formatNumber` / `formatPercent` from `lib/format.ts` so Persian
   digits, separators and percentages are localized.
-- `lib/direction.ts` derives RTL/LTR from a language tag for future English support.
-  Layouts and primitives must remain direction-agnostic.
 
 ## Adding a page
 
@@ -106,5 +109,5 @@ The rationale for conflicting values in `DESIGN.md`, and the full canonical mapp
   Node 20.16. Upgrade Tailwind (and Node to 20.19+/22+) together.
 - Fonts are loaded by `next/font/google` at build time. An offline build would need the
   font files vendored and `next/font/local` instead.
-- The design-system preview has been removed from the production app. `/` redirects to
-  `/dashboard`.
+- The design-system preview has been removed from the production app. `/` renders the
+  authentication screen; successful authentication redirects to `/dashboard`.

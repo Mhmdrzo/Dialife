@@ -34,3 +34,23 @@ export function formatPercent(value: number, options: FormatNumberOptions = {}):
     ...options,
   });
 }
+
+/** Format an ISO date as a Persian calendar date. Returns "" for invalid input. */
+export function formatDate(value: string): string {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+
+  return new Intl.DateTimeFormat("fa-IR", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }).format(date);
+}
+
+/** Convert an international Iranian mobile number (`+98…`) to local form. */
+export function toLocalMobile(value: string): string {
+  return value.startsWith("+98") ? `0${value.slice(3)}` : value;
+}

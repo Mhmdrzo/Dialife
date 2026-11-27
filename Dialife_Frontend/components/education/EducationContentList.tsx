@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import {
   AlertCircle,
   BookOpen,
@@ -9,9 +8,18 @@ import {
   RefreshCw,
 } from "lucide-react";
 
-import { Badge, Button, Card, Heading, Text } from "@/components/ui";
-import { apiGet, getApiErrorMessage } from "@/lib/api";
+import {
+  Button,
+  Card,
+  Heading,
+  Skeleton,
+  StateCard,
+  Text,
+} from "@/components/ui";
+import { useApiQuery } from "@/hooks/use-api-query";
 import type { ContentListItem } from "@/types/content";
+
+import { ContentTags } from "./ContentTags";
 
 function ContentCard({ content }: { content: ContentListItem }) {
   return (
@@ -26,7 +34,9 @@ function ContentCard({ content }: { content: ContentListItem }) {
       >
         <div className="flex items-start justify-between gap-md">
           <div className="min-w-0">
-            <h2 className="text-headline-md text-text">{content.title}</h2>
+            <Heading as="h2" size="md">
+              {content.title}
+            </Heading>
 
             {content.summary ? (
               <p className="mt-2 line-clamp-3 text-body-md text-text-muted">
@@ -40,31 +50,23 @@ function ContentCard({ content }: { content: ContentListItem }) {
           </span>
         </div>
 
-        {content.tags.length > 0 ? (
-          <div className="mt-md flex flex-wrap gap-2">
-            {content.tags.map((tag) => (
-              <Badge key={tag.id} variant="primary">
-                {tag.name}
-              </Badge>
-            ))}
-          </div>
-        ) : null}
+        <ContentTags tags={content.tags} />
       </Card>
     </Link>
   );
 }
 
-function ListSkeleton() {
+function ContentListSkeleton() {
   return (
     <div className="space-y-3" aria-hidden>
       {[0, 1, 2].map((item) => (
-        <Card key={item} className="animate-pulse p-lg">
-          <div className="h-5 w-2/3 rounded-base bg-surface-strong" />
-          <div className="mt-3 h-4 w-full rounded-base bg-surface-muted" />
-          <div className="mt-2 h-4 w-4/5 rounded-base bg-surface-muted" />
+        <Card key={item} className="p-lg">
+          <Skeleton className="h-5 w-2/3 bg-surface-strong" />
+          <Skeleton className="mt-3 h-4 w-full" />
+          <Skeleton className="mt-2 h-4 w-4/5" />
           <div className="mt-4 flex gap-2">
-            <div className="h-6 w-16 rounded-full bg-surface-muted" />
-            <div className="h-6 w-20 rounded-full bg-surface-muted" />
+            <Skeleton className="h-6 w-16 rounded-full" />
+            <Skeleton className="h-6 w-20 rounded-full" />
           </div>
         </Card>
       ))}
@@ -73,45 +75,12 @@ function ListSkeleton() {
 }
 
 export function EducationContentList() {
-  const [contents, setContents] = useState<ContentListItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [reloadKey, setReloadKey] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadContents() {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const data = await apiGet<ContentListItem[]>(
-          "/Contents/GetContents",
-          { signal: controller.signal },
-        );
-
-        setContents(data);
-      } catch (requestError) {
-        if (controller.signal.aborted) {
-          return;
-        }
-
-        setError(getApiErrorMessage(requestError));
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    void loadContents();
-
-    return () => controller.abort();
-  }, [reloadKey]);
+  const { data, isLoading, error, reload } =
+    useApiQuery<ContentListItem[]>("/Contents/GetContents");
+  const contents = data ?? [];
 
   return (
-    <section className="py-6">
+    <section className="py-6" aria-busy={isLoading}>
       <header className="mb-lg">
         <div className="flex items-center gap-sm">
           <span className="flex size-10 items-center justify-center rounded-lg bg-primary-soft text-primary-strong">
@@ -128,43 +97,28 @@ export function EducationContentList() {
         </Text>
       </header>
 
-      {isLoading ? <ListSkeleton /> : null}
+      {isLoading ? <ContentListSkeleton /> : null}
 
       {!isLoading && error ? (
-        <Card className="p-lg text-center">
-          <span className="mx-auto flex size-11 items-center justify-center rounded-full bg-danger-soft text-danger-strong">
-            <AlertCircle aria-hidden className="size-5" />
-          </span>
-
-          <Text tone="muted" className="mt-md">
-            {error}
-          </Text>
-
-          <Button
-            variant="outline"
-            className="mt-md"
-            onClick={() => setReloadKey((key) => key + 1)}
-          >
-            <RefreshCw aria-hidden className="size-4" />
-            تلاش دوباره
-          </Button>
-        </Card>
+        <StateCard
+          icon={AlertCircle}
+          tone="danger"
+          description={error}
+          action={
+            <Button variant="outline" onClick={reload}>
+              <RefreshCw aria-hidden className="size-4" />
+              تلاش دوباره
+            </Button>
+          }
+        />
       ) : null}
 
       {!isLoading && !error && contents.length === 0 ? (
-        <Card className="p-lg text-center">
-          <span className="mx-auto flex size-11 items-center justify-center rounded-full bg-primary-subtle text-primary-strong">
-            <BookOpen aria-hidden className="size-5" />
-          </span>
-
-          <Heading as="h2" size="md" className="mt-md">
-            هنوز مطلبی منتشر نشده است
-          </Heading>
-
-          <Text tone="muted" className="mt-1">
-            به‌زودی مطالب آموزشی جدید در این بخش قرار می‌گیرد.
-          </Text>
-        </Card>
+        <StateCard
+          icon={BookOpen}
+          title="هنوز مطلبی منتشر نشده است"
+          description="به‌زودی مطالب آموزشی جدید در این بخش قرار می‌گیرد."
+        />
       ) : null}
 
       {!isLoading && !error && contents.length > 0 ? (

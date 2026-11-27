@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 
+import { PlaceholderPage } from "@/components/layout/placeholder-page";
+
 export const metadata: Metadata = {
   title: "پایش",
 };
 
 export default function MonitorPage() {
-  return (
-    <section className="py-6">
-      <h2 className="text-xl font-bold text-[#131b2e]">پایش</h2>
-    </section>
-  );
+  return <PlaceholderPage title="پایش" />;
 }

@@ -103,6 +103,18 @@
   --color-focus-ring: rgb(15 118 110 / 0.15);
   --color-overlay: rgb(15 23 42 / 0.4);
 
+  /* ---- Application chrome --------------------------------------------- */
+  /* The mobile shell predates the clinical content tokens. These values keep
+     the existing shell appearance while removing raw hex values from JSX. */
+  --color-shell: #faf8ff;
+  --color-shell-border: #bdc9c6;
+  --color-shell-text: #131b2e;
+  --color-shell-muted: #6e7977;
+  --color-shell-accent: #005c55;
+  --color-emergency-soft: #fee2e2;
+  --color-emergency: #b42318;
+  --color-emergency-hover: #fecaca;
+
   /* ---- Spacing — 4/8 px rhythm ---------------------------------------- */
   --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;
@@ -142,6 +154,7 @@
   --shadow-level-3:
     0 20px 25px -5px rgb(15 23 42 / 0.18),
     0 8px 10px -6px rgb(15 23 42 / 0.1);
+  --shadow-nav: 0 -4px 16px rgb(19 27 46 / 0.05);
 
   /* ---- Layout ---------------------------------------------------------- */
   --breakpoint-sm: 40rem; /* 640px  — tablet starts */

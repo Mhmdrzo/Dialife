@@ -96,8 +96,8 @@ kept, together with responsive gutter and outer-margin tokens:
 - Control heights: 40 px small / 48 px default / 52 px input / 56 px large
 
 The `layout-grid` utility (in `app/globals.css`) encodes the 4/8/12-column grid and
-responsive gutters for page-level layouts. `Container` encodes the responsive outer
-margins.
+responsive gutters for page-level layouts. The application shell (`AppShell`) applies the
+responsive outer margins inside the mobile `max-w-md` content column.
 
 ## Shadows
 
@@ -112,3 +112,10 @@ black.
 
 Tailwind's `md` (768 px) remains available as an additional refinement, but the layout
 contract is expressed with `sm` and `lg`.
+
+## Application chrome
+
+The fixed mobile shell (header and bottom navigation) keeps its original lavender-white
+palette, which is intentionally separate from the clinical content canvas. Its values are
+exposed as `--color-shell-*`, `--color-emergency-*` and `--shadow-nav` so components never
+need raw hex values while the existing appearance stays unchanged.

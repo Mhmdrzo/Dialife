@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import {
   AlertCircle,
   ArrowRight,
@@ -11,85 +10,43 @@ import {
 } from "lucide-react";
 
 import {
-  Badge,
   Button,
   buttonStyles,
   Card,
   Heading,
+  Skeleton,
+  StateCard,
   Text,
 } from "@/components/ui";
-import { apiGet, getApiErrorMessage } from "@/lib/api";
+import { useApiQuery } from "@/hooks/use-api-query";
+import { formatDate } from "@/lib/format";
 import type { ContentDetail } from "@/types/content";
 
-function formatCreatedAt(value: string): string {
-  const date = new Date(value);
+import { ContentTags } from "./ContentTags";
 
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-
-  return new Intl.DateTimeFormat("fa-IR", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(date);
-}
-
-function DetailSkeleton() {
+function ContentDetailSkeleton() {
   return (
-    <Card className="animate-pulse p-lg" aria-hidden>
-      <div className="h-6 w-3/4 rounded-base bg-surface-strong" />
-      <div className="mt-3 h-4 w-1/3 rounded-base bg-surface-muted" />
+    <Card className="p-lg" aria-hidden>
+      <Skeleton className="h-6 w-3/4 bg-surface-strong" />
+      <Skeleton className="mt-3 h-4 w-1/3" />
       <div className="mt-6 space-y-2">
-        <div className="h-4 w-full rounded-base bg-surface-muted" />
-        <div className="h-4 w-full rounded-base bg-surface-muted" />
-        <div className="h-4 w-5/6 rounded-base bg-surface-muted" />
-        <div className="h-4 w-2/3 rounded-base bg-surface-muted" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-5/6" />
+        <Skeleton className="h-4 w-2/3" />
       </div>
     </Card>
   );
 }
 
 export function ContentDetailView({ contentId }: { contentId: string }) {
-  const [content, setContent] = useState<ContentDetail | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [reloadKey, setReloadKey] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadContent() {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const data = await apiGet<ContentDetail>(
-          `/Contents/GetContent/${encodeURIComponent(contentId)}`,
-          { signal: controller.signal },
-        );
-
-        setContent(data);
-      } catch (requestError) {
-        if (controller.signal.aborted) {
-          return;
-        }
-
-        setError(getApiErrorMessage(requestError));
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    void loadContent();
-
-    return () => controller.abort();
-  }, [contentId, reloadKey]);
+  const { data: content, isLoading, error, reload } = useApiQuery<ContentDetail>(
+    `/Contents/GetContent/${encodeURIComponent(contentId)}`,
+  );
+  const createdAt = content ? formatDate(content.createdAt) : "";
 
   return (
-    <section className="py-6">
+    <section className="py-6" aria-busy={isLoading}>
       <Link
         href="/education"
         className={buttonStyles({
@@ -102,27 +59,20 @@ export function ContentDetailView({ contentId }: { contentId: string }) {
         بازگشت به آموزش
       </Link>
 
-      {isLoading ? <DetailSkeleton /> : null}
+      {isLoading ? <ContentDetailSkeleton /> : null}
 
       {!isLoading && error ? (
-        <Card className="p-lg text-center">
-          <span className="mx-auto flex size-11 items-center justify-center rounded-full bg-danger-soft text-danger-strong">
-            <AlertCircle aria-hidden className="size-5" />
-          </span>
-
-          <Text tone="muted" className="mt-md">
-            {error}
-          </Text>
-
-          <Button
-            variant="outline"
-            className="mt-md"
-            onClick={() => setReloadKey((key) => key + 1)}
-          >
-            <RefreshCw aria-hidden className="size-4" />
-            تلاش دوباره
-          </Button>
-        </Card>
+        <StateCard
+          icon={AlertCircle}
+          tone="danger"
+          description={error}
+          action={
+            <Button variant="outline" onClick={reload}>
+              <RefreshCw aria-hidden className="size-4" />
+              تلاش دوباره
+            </Button>
+          }
+        />
       ) : null}
 
       {!isLoading && !error && content ? (
@@ -142,24 +92,16 @@ export function ContentDetailView({ contentId }: { contentId: string }) {
               {content.title}
             </Heading>
 
-            {formatCreatedAt(content.createdAt) ? (
+            {createdAt ? (
               <div className="mt-3 flex items-center gap-1.5 text-text-subtle">
                 <CalendarDays aria-hidden className="size-4" />
                 <Text as="span" variant="body-sm" tone="subtle">
-                  {formatCreatedAt(content.createdAt)}
+                  {createdAt}
                 </Text>
               </div>
             ) : null}
 
-            {content.tags.length > 0 ? (
-              <div className="mt-md flex flex-wrap gap-2">
-                {content.tags.map((tag) => (
-                  <Badge key={tag.id} variant="primary">
-                    {tag.name}
-                  </Badge>
-                ))}
-              </div>
-            ) : null}
+            <ContentTags tags={content.tags} />
 
             <div className="my-lg border-t border-separator" />
 
