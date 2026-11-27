@@ -15,6 +15,8 @@ public sealed class UpdatePatientProfileCommandHandler(
         var currentUser = currentUserProvider.GetCurrentUser();
 
         var patient = await dbContext.Set<Patient>()
+            .Include(item => item.Doctor)
+            .Include(item => item.Nurse)
             .FirstOrDefaultAsync(
                 item => item.Id == currentUser.UserId,
                 cancellationToken);

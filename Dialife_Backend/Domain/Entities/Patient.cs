@@ -27,6 +27,14 @@ public sealed class Patient : AggregateRoot<Guid>, IHasCreationTime
 
     public bool IsMobileVerified { get; private set; }
 
+    public Guid? DoctorId { get; private set; }
+
+    public Guid? NurseId { get; private set; }
+
+    public Practitioner? Doctor { get; private set; }
+
+    public Practitioner? Nurse { get; private set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 
 #pragma warning disable CS8618 // EF Core materializes entities through the private constructor.
@@ -83,5 +91,17 @@ public sealed class Patient : AggregateRoot<Guid>, IHasCreationTime
     public void SetPassword(string passwordHash)
     {
         PasswordHash = passwordHash;
+    }
+
+    public void AssignDoctor(Practitioner? doctor)
+    {
+        Doctor = doctor;
+        DoctorId = doctor?.Id;
+    }
+
+    public void AssignNurse(Practitioner? nurse)
+    {
+        Nurse = nurse;
+        NurseId = nurse?.Id;
     }
 }

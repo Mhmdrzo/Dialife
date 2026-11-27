@@ -4,14 +4,19 @@ import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import {
   CalendarDays,
+  Check,
   Droplet,
+  Hospital,
+  Mars,
   Pencil,
   Save,
-  Smartphone,
+  UserRound,
+  Venus,
   X,
 } from "lucide-react";
 
 import {
+  Badge,
   Button,
   Card,
   Heading,
@@ -21,15 +26,15 @@ import {
   Textarea,
 } from "@/components/ui";
 import { BLOOD_GROUPS, JALALI_MONTHS } from "@/config/profile";
-import { cn } from "@/lib/cn";
-import { toLocalMobile, toPersianDigits } from "@/lib/format";
+import { toPersianDigits } from "@/lib/format";
 import {
-  formatBirthDateWithAge,
+  calculateAge,
   getJalaliMonthDays,
   getTodayJalali,
+  parseJalaliDate,
   splitBirthDateInput,
 } from "@/lib/jalali";
-import type { PatientProfile } from "@/types/patient";
+import type { PatientPractitioner, PatientProfile } from "@/types/patient";
 
 import type { ProfileFormValues } from "./use-patient-profile";
 
@@ -51,29 +56,98 @@ function toFormValues(profile: PatientProfile): ProfileFormValues {
   };
 }
 
+function getBloodGroupLabel(bloodGroup: string | null): string {
+  if (!bloodGroup) {
+    return "ثبت نشده";
+  }
+
+  const rh = bloodGroup.endsWith("-") ? "منفی" : "مثبت";
+
+  return `${bloodGroup} (${rh})`;
+}
+
+function getDialysisStartLabel(value?: string | null): string {
+  if (!value) {
+    return "ثبت نشده";
+  }
+
+  const parts = parseJalaliDate(value);
+
+  if (!parts) {
+    return toPersianDigits(value);
+  }
+
+  const today = getTodayJalali();
+  const monthLabel = JALALI_MONTHS[parts.month - 1]?.label;
+  const yearLabel = toPersianDigits(parts.year);
+  const startLabel = monthLabel ? `${monthLabel} ${yearLabel}` : yearLabel;
+
+  let years = today.year - parts.year;
+
+  if (
+    today.month < parts.month ||
+    (today.month === parts.month && today.day < parts.day)
+  ) {
+    years--;
+  }
+
+  return years > 0
+    ? `${startLabel} (${toPersianDigits(years)}\u00A0سال)`
+    : startLabel;
+}
+
 function InfoTile({
   label,
   value,
-  className,
+  icon,
 }: {
   label: string;
   value: ReactNode;
-  className?: string;
+  icon: ReactNode;
 }) {
-  const isEmpty =
-    value === null ||
-    value === undefined ||
-    (typeof value === "string" && value.trim() === "");
-
   return (
-    <div className={cn("rounded-base bg-surface-container-low px-3 py-2.5", className)}>
-      <Text variant="body-sm" tone="subtle">
-        {label}
-      </Text>
-      <Text className="mt-1 break-words">
-        {isEmpty ? "ثبت نشده" : value}
+    <div className="rounded-lg border border-border bg-surface-container-low p-md">
+      <div className="flex items-center justify-between gap-2">
+        <Text variant="body-sm" tone="muted">
+          {label}
+        </Text>
+
+        <span
+          aria-hidden
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary-strong"
+        >
+          {icon}
+        </span>
+      </div>
+
+      <Text
+        variant="body-md"
+        className="mt-1.5 font-bold sm:text-body-lg"
+      >
+        {value}
       </Text>
     </div>
+  );
+}
+
+function PractitionerLine({
+  label,
+  practitioner,
+}: {
+  label: string;
+  practitioner?: PatientPractitioner;
+}) {
+  const name = practitioner?.name?.trim() || "نامشخص";
+  const specialty = practitioner?.specialty?.trim();
+
+  return (
+    <Text variant="body-md" className="text-center leading-6">
+      <span className="font-semibold text-text">{label} : </span>
+      <span>{name}</span>
+      {specialty ? (
+        <span className="text-text-muted"> ( {specialty} )</span>
+      ) : null}
+    </Text>
   );
 }
 
@@ -101,10 +175,7 @@ export function IdentityCard({
     onCancelEditing();
   }
 
-  function setBirthDatePart(
-    part: "year" | "month" | "day",
-    value: string,
-  ) {
+  function setBirthDatePart(part: "year" | "month" | "day", value: string) {
     setForm((current) => {
       const parts = splitBirthDateInput(current.birthDate);
       const next = { ...parts, [part]: value };
@@ -141,31 +212,36 @@ export function IdentityCard({
     (_, index) => String(index + 1).padStart(2, "0"),
   );
 
-  return (
-    <Card className="mt-md p-lg">
-      <div className="flex items-center justify-between gap-md">
-        <div className="flex items-center gap-sm">
-          <span className="h-5 w-1 rounded-full bg-primary" />
+  const fullName = `${profile.firstName} ${profile.lastName}`.trim();
+  const age = calculateAge(profile.birthDate);
+  const genderLabel =
+    profile.gender === "Female" ? "زن" : profile.gender === "Male" ? "مرد" : "";
+  const GenderIcon =
+    profile.gender === "Female"
+      ? Venus
+      : profile.gender === "Male"
+        ? Mars
+        : UserRound;
+
+  if (isEditing) {
+    return (
+      <Card className="p-lg">
+        <div className="flex items-center justify-between gap-md">
           <Heading as="h2" size="md">
-            اطلاعات هویتی و فردی
+            ویرایش اطلاعات فردی
           </Heading>
+
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-10"
+            aria-label="بستن ویرایش"
+            onClick={cancelEditing}
+          >
+            <X aria-hidden className="size-5" />
+          </Button>
         </div>
 
-        {!isEditing ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="text-primary-strong"
-            onClick={startEditing}
-          >
-            <Pencil aria-hidden className="size-4" />
-            ویرایش
-          </Button>
-        ) : null}
-      </div>
-
-      {isEditing ? (
         <form onSubmit={handleSubmit} className="mt-md space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <Input
@@ -288,56 +364,108 @@ export function IdentityCard({
             </Button>
 
             <Button type="button" variant="outline" onClick={cancelEditing}>
-              <X aria-hidden className="size-4" />
               انصراف
             </Button>
           </div>
         </form>
-      ) : (
-        <div className="mt-md grid grid-cols-2 gap-3">
-          <InfoTile label="نام" value={profile.firstName} />
-          <InfoTile label="نام خانوادگی" value={profile.lastName} />
+      </Card>
+    );
+  }
 
-          <InfoTile label="کد ملی" value={profile.nationalCode} />
-          <InfoTile
-            label="تاریخ تولد (سن)"
-            value={
-              <span className="inline-flex items-center gap-1.5">
-                <CalendarDays
-                  aria-hidden
-                  className="size-4 text-text-subtle"
-                />
-                {formatBirthDateWithAge(profile.birthDate)}
-              </span>
-            }
-          />
+  return (
+    <Card className="p-lg">
+      <div className="flex items-start gap-md">
+        <div className="relative shrink-0">
+          <span
+            role="img"
+            aria-label={genderLabel || "کاربر"}
+            title={genderLabel || undefined}
+            className="flex size-20 items-center justify-center rounded-full bg-primary-soft text-primary-strong ring-4 ring-surface"
+          >
+            <GenderIcon aria-hidden className="size-9" />
+          </span>
 
-          <InfoTile
-            label="شماره همراه"
-            value={
-              <span className="inline-flex items-center gap-1.5">
-                <Smartphone aria-hidden className="size-4 text-text-subtle" />
-                {toLocalMobile(profile.mobileNumber)}
-              </span>
-            }
-          />
-          <InfoTile
-            label="گروه خونی"
-            value={
-              <span className="inline-flex items-center gap-1.5">
-                <Droplet aria-hidden className="size-4 text-danger" />
-                {profile.bloodGroup}
-              </span>
-            }
-          />
-
-          <InfoTile
-            label="آدرس"
-            value={profile.address}
-            className="col-span-2"
-          />
+          <span className="absolute -bottom-1 -end-1 flex size-7 items-center justify-center rounded-full bg-success text-on-primary ring-4 ring-surface">
+            <Check aria-hidden className="size-4" strokeWidth={3} />
+          </span>
         </div>
-      )}
+
+        <div className="min-w-0 flex-1">
+          <Heading as="h2" size="lg" className="truncate">
+            {fullName}
+          </Heading>
+
+          <Text
+            variant="body-sm"
+            tone="muted"
+            className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5"
+          >
+            <span>
+              متولد {profile.birthDate ? toPersianDigits(profile.birthDate) : "ثبت نشده"}
+            </span>
+
+            {age !== null ? (
+              <>
+                <span aria-hidden>•</span>
+                <span>{toPersianDigits(age)} ساله</span>
+              </>
+            ) : null}
+          </Text>
+
+          <span className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full border border-primary-soft bg-primary-subtle px-3 py-1 text-label-md text-primary-strong">
+            <span className="truncate">
+              کدملی : {toPersianDigits(profile.nationalCode)}
+            </span>
+          </span>
+        </div>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-11 shrink-0 bg-surface-container-low text-primary-strong hover:bg-primary-soft"
+          aria-label="ویرایش اطلاعات فردی"
+          onClick={startEditing}
+        >
+          <Pencil aria-hidden className="size-5" />
+        </Button>
+      </div>
+
+      <div className="mt-md grid grid-cols-2 gap-3">
+        <InfoTile
+          label="شروع دیالیز"
+          value={getDialysisStartLabel(profile.dialysisStartDate)}
+          icon={<CalendarDays className="size-5" />}
+        />
+
+        <InfoTile
+          label="گروه خونی"
+          value={getBloodGroupLabel(profile.bloodGroup)}
+          icon={<Droplet className="size-5" />}
+        />
+      </div>
+
+      <div className="mt-md rounded-lg border border-success-border/70 bg-success-soft/60 p-md">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-sm">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-primary-strong">
+              <Hospital aria-hidden className="size-5" />
+            </span>
+
+            <Text variant="label-lg" className="truncate font-bold">
+              {profile.dialysisCenter?.trim() || "بخش همودیالیز"}
+            </Text>
+          </div>
+
+          <Badge variant="success" withDot>
+            فعال
+          </Badge>
+        </div>
+
+        <div className="mt-md space-y-1.5 border-t border-success-border/60 pt-md">
+          <PractitionerLine label="پزشک معالج" practitioner={profile.doctor} />
+          <PractitionerLine label="پرستار همراه" practitioner={profile.nurse} />
+        </div>
+      </div>
     </Card>
   );
 }

@@ -46,10 +46,24 @@ public sealed class PatientConfiguration : IEntityTypeConfiguration<Patient>
         builder.Property(patient => patient.CreatedAt)
             .IsRequired();
 
+        builder.HasOne(patient => patient.Doctor)
+            .WithMany()
+            .HasForeignKey(patient => patient.DoctorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(patient => patient.Nurse)
+            .WithMany()
+            .HasForeignKey(patient => patient.NurseId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasIndex(patient => patient.NationalCode)
             .IsUnique();
 
         builder.HasIndex(patient => patient.MobileNumber)
             .IsUnique();
+
+        builder.HasIndex(patient => patient.DoctorId);
+
+        builder.HasIndex(patient => patient.NurseId);
     }
 }

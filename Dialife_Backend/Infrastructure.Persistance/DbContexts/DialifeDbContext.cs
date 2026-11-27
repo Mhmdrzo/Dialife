@@ -19,6 +19,8 @@ public class DialifeDbContext(DbContextOptions<DialifeDbContext> options) : DbCo
 
     public DbSet<Patient> Patients => Set<Patient>();
 
+    public DbSet<Practitioner> Practitioners => Set<Practitioner>();
+
     public new DbSet<TEntity> Set<TEntity>() where TEntity : class, IEntity
     {
         return base.Set<TEntity>();

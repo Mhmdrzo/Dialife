@@ -1,85 +1,41 @@
 "use client";
 
-import {
-  AlertCircle,
-  LogOut,
-  Mars,
-  RefreshCw,
-  UserRound,
-  Venus,
-} from "lucide-react";
+import { AlertCircle, LogOut, RefreshCw } from "lucide-react";
 
 import {
   Alert,
-  Badge,
   Button,
   Card,
-  Heading,
   Skeleton,
   StateCard,
 } from "@/components/ui";
-import type { PatientProfile } from "@/types/patient";
 
 import { IdentityCard } from "./IdentityCard";
 import { PasswordCard } from "./PasswordCard";
 import { usePatientProfile } from "./use-patient-profile";
 
-function ProfileHeader({ profile }: { profile: PatientProfile }) {
-  const fullName = `${profile.firstName} ${profile.lastName}`.trim();
-  const GenderIcon =
-    profile.gender === "Female"
-      ? Venus
-      : profile.gender === "Male"
-        ? Mars
-        : UserRound;
-  const genderLabel =
-    profile.gender === "Female" ? "زن" : profile.gender === "Male" ? "مرد" : "";
-
-  return (
-    <Card className="overflow-hidden">
-      <div className="bg-linear-to-b from-surface-container-low via-surface to-surface px-lg pb-lg pt-xl text-center">
-        <span
-          role="img"
-          aria-label={genderLabel || "کاربر"}
-          title={genderLabel || undefined}
-          className="mx-auto flex size-24 items-center justify-center rounded-full bg-primary-soft text-primary-strong shadow-level-1 ring-4 ring-surface"
-        >
-          <GenderIcon aria-hidden className="size-11" />
-        </span>
-
-        <Heading as="h1" size="lg" className="mt-md">
-          {fullName}
-        </Heading>
-
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-          <Badge variant="success" withDot>
-            بیمار دیالیز
-          </Badge>
-
-          {genderLabel ? <Badge variant="neutral">{genderLabel}</Badge> : null}
-        </div>
-      </div>
-    </Card>
-  );
-}
-
 function ProfileSkeleton() {
   return (
     <section className="py-6" aria-busy="true">
-      <Card className="p-lg text-center">
-        <Skeleton className="mx-auto size-24 rounded-full bg-surface-strong" />
-        <Skeleton className="mx-auto mt-md h-6 w-40" />
-        <Skeleton className="mx-auto mt-2 h-4 w-24" />
-      </Card>
+      <Card className="p-lg">
+        <div className="flex items-start gap-md">
+          <Skeleton className="size-20 shrink-0 rounded-full bg-surface-strong" />
 
-      <Card className="mt-md p-lg">
-        <Skeleton className="h-5 w-48 bg-surface-strong" />
-        <div className="mt-md grid grid-cols-2 gap-3">
-          <Skeleton className="h-16" />
-          <Skeleton className="h-16" />
-          <Skeleton className="h-16" />
-          <Skeleton className="h-16" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <Skeleton className="h-6 w-36 bg-surface-strong" />
+            <Skeleton className="h-4 w-44" />
+            <Skeleton className="h-6 w-40" />
+          </div>
+
+          <Skeleton className="size-11 shrink-0 rounded-full" />
         </div>
+
+        <div className="mt-md grid grid-cols-2 gap-3">
+          <Skeleton className="h-20" />
+          <Skeleton className="h-20" />
+        </div>
+
+        <Skeleton className="mt-md h-32" />
       </Card>
     </section>
   );
@@ -125,16 +81,14 @@ export function ProfileView() {
 
   return (
     <section className="py-6">
-      <ProfileHeader profile={profile} />
-
       {error ? (
-        <Alert variant="error" className="mt-md">
+        <Alert variant="error" className="mb-md">
           {error}
         </Alert>
       ) : null}
 
       {notice ? (
-        <Alert variant="success" className="mt-md">
+        <Alert variant="success" className="mb-md">
           {notice}
         </Alert>
       ) : null}

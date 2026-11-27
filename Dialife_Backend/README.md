@@ -77,6 +77,36 @@ The education tables are created by the `AddEducationContents` migration.
 Forgot-password recovery reuses `RequestLoginOtp` and `VerifyLoginOtp` to prove
 mobile ownership, then calls `SetPassword` with the returned token.
 
+## Practitioner authentication
+
+A practitioner is either a doctor or a nurse (`Doctor` / `Nurse` role).
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `POST` | `/Practitioners/Register` | Register a doctor or nurse with name, specialty, mobile number and password |
+| `POST` | `/Practitioners/Login` | Sign in with mobile number and password |
+| `GET` | `/Practitioners/GetProfile` | Get the authenticated practitioner's profile |
+| `GET` | `/Practitioners/GetMyPatients` | List patients assigned to the authenticated doctor or nurse |
+
+Practitioner routes use the `Practitioner` authorization policy, while patient
+routes use the `User` policy. A patient token cannot call practitioner APIs and a
+practitioner token cannot call patient APIs.
+
+## Patient practitioners
+
+Each patient can have at most one doctor and one nurse. The patient profile
+response contains `doctor` and `nurse` objects; when one is not assigned its
+`name` is `"نامشخص"`.
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `POST` | `/Patients/SetPractitioner` | Assign or clear the patient's doctor/nurse |
+
+`SetPractitioner` takes a `role` (`Doctor` or `Nurse`) and a nullable
+`practitionerId`. Sending `null` clears the assignment for that role. A
+practitioner can be assigned to many patients, and `GetMyPatients` returns all
+of them.
+
 Patient accounts are stored by the `AddPatients` migration. When Kavenegar is not
 configured, sending SMS is skipped; the current OTP store also accepts `1111` for
 local testing.

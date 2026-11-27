@@ -12,4 +12,6 @@ public sealed record PatientProfileResponse(
     string? BirthDate,
     string? BloodGroup,
     string? Address,
-    bool HasPassword);
+    bool HasPassword,
+    PatientPractitionerResponse Doctor,
+    PatientPractitionerResponse Nurse);

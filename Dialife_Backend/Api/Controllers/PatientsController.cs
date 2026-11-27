@@ -3,6 +3,7 @@ using Application.Features.Patients.Commands.LoginPatient;
 using Application.Features.Patients.Commands.RegisterPatient;
 using Application.Features.Patients.Commands.RequestLoginOtp;
 using Application.Features.Patients.Commands.SetPatientPassword;
+using Application.Features.Patients.Commands.SetPatientPractitioner;
 using Application.Features.Patients.Commands.UpdatePatientProfile;
 using Application.Features.Patients.Commands.VerifyLoginOtp;
 using Application.Features.Patients.Commands.VerifyRegistrationOtp;
@@ -65,6 +66,13 @@ public sealed class PatientsController(IRequestDispatcher sender) : ApiControlle
     [Authorize(Policy = AuthPolicies.User)]
     [HttpPost]
     public Task<IActionResult> SetPassword(SetPatientPasswordCommand command)
+    {
+        return Send(command);
+    }
+
+    [Authorize(Policy = AuthPolicies.User)]
+    [HttpPost]
+    public Task<IActionResult> SetPractitioner(SetPatientPractitionerCommand command)
     {
         return Send(command);
     }

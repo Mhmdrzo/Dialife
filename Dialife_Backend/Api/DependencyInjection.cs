@@ -62,6 +62,7 @@ public static class DependencyInjection
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUserProvider, CurrentUserProvider>();
+        services.AddScoped<ICurrentPractitionerProvider, CurrentPractitionerProvider>();
 
         services.AddAuthorizationBuilder()
             .AddPolicy(AuthPolicies.User, policy =>
