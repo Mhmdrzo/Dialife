@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { MedicationsNutritionView } from "@/components/nutrition/MedicationsNutritionView";
 
 export const metadata: Metadata = {
   title: "تغذیه و دارو",
 };
 
 export default function MedicationsNutritionPage() {
-  return <PlaceholderPage title="تغذیه و دارو" />;
+  return <MedicationsNutritionView />;
 }

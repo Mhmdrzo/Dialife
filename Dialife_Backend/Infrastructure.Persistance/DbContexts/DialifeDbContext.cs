@@ -17,6 +17,8 @@ public class DialifeDbContext(DbContextOptions<DialifeDbContext> options) : DbCo
 
     public DbSet<ContentInTag> ContentInTags => Set<ContentInTag>();
 
+    public DbSet<FoodSuggestion> FoodSuggestions => Set<FoodSuggestion>();
+
     public DbSet<Patient> Patients => Set<Patient>();
 
     public DbSet<Practitioner> Practitioners => Set<Practitioner>();

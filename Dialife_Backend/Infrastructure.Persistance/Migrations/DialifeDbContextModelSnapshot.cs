@@ -88,6 +88,71 @@ namespace Infrastructure.Persistance.Migrations
                     b.ToTable("ContentTags", "Education");
                 });
 
+            modelBuilder.Entity("Domain.Entities.FoodSuggestion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Tag")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Tag");
+
+                    b.ToTable("FoodSuggestions", "Nutrition");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("4f6b0f0c-2f5a-4d3a-9c51-0f4a2b6d8e01"),
+                            Tag = 1,
+                            Title = "سیب‌زمینی، مرغ آب‌پز و سفیده تخم‌مرغ"
+                        },
+                        new
+                        {
+                            Id = new Guid("4f6b0f0c-2f5a-4d3a-9c51-0f4a2b6d8e02"),
+                            Tag = 1,
+                            Title = "خیار و سیب شیرین درختی"
+                        },
+                        new
+                        {
+                            Id = new Guid("4f6b0f0c-2f5a-4d3a-9c51-0f4a2b6d8e03"),
+                            Tag = 1,
+                            Title = "برنج کته سفید و نان بدون سبوس"
+                        },
+                        new
+                        {
+                            Id = new Guid("4f6b0f0c-2f5a-4d3a-9c51-0f4a2b6d8e04"),
+                            Tag = 1,
+                            Title = "انگور، گیلاس و آلبالو"
+                        },
+                        new
+                        {
+                            Id = new Guid("4f6b0f0c-2f5a-4d3a-9c51-0f4a2b6d8e05"),
+                            Tag = 2,
+                            Title = "موز و آب‌پرتقال طبیعی"
+                        },
+                        new
+                        {
+                            Id = new Guid("4f6b0f0c-2f5a-4d3a-9c51-0f4a2b6d8e06"),
+                            Tag = 2,
+                            Title = "سیب‌زمینی آب‌پز (حتماً آبکش‌شده)"
+                        },
+                        new
+                        {
+                            Id = new Guid("4f6b0f0c-2f5a-4d3a-9c51-0f4a2b6d8e07"),
+                            Tag = 2,
+                            Title = "گوجه‌فرنگی و رب گوجه"
+                        });
+                });
+
             modelBuilder.Entity("Domain.Entities.Patient", b =>
                 {
                     b.Property<Guid>("Id")
