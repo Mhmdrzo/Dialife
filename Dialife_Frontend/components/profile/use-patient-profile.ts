@@ -28,6 +28,7 @@ export function usePatientProfile() {
   const [isReady, setIsReady] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -35,8 +36,13 @@ export function usePatientProfile() {
     setReloadKey((key) => key + 1);
   }, []);
 
+  const clearPasswordError = useCallback(() => {
+    setPasswordError(null);
+  }, []);
+
   const clearFeedback = useCallback(() => {
     setError(null);
+    setPasswordError(null);
     setNotice(null);
   }, []);
 
@@ -163,12 +169,12 @@ export function usePatientProfile() {
     clearFeedback();
 
     if (!password || !confirmPassword) {
-      setError("برای ثبت رمز عبور، هر دو فیلد را پر کنید.");
+      setPasswordError("برای ثبت رمز عبور، هر دو فیلد را پر کنید.");
       return false;
     }
 
     if (password !== confirmPassword) {
-      setError("تکرار رمز عبور با رمز عبور مطابقت ندارد.");
+      setPasswordError("تکرار رمز عبور با رمز عبور مطابقت ندارد.");
       return false;
     }
 
@@ -190,7 +196,7 @@ export function usePatientProfile() {
       );
       return true;
     } catch (requestError) {
-      setError(getApiErrorMessage(requestError));
+      setPasswordError(getApiErrorMessage(requestError));
       return false;
     } finally {
       setIsLoading(false);
@@ -208,9 +214,11 @@ export function usePatientProfile() {
     isReady,
     isLoading,
     error,
+    passwordError,
     notice,
     reload,
     clearFeedback,
+    clearPasswordError,
     updateProfile,
     changePassword,
     logout,

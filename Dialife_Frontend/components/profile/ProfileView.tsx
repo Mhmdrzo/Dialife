@@ -48,9 +48,11 @@ export function ProfileView() {
     isReady,
     isLoading,
     error,
+    passwordError,
     notice,
     reload,
     clearFeedback,
+    clearPasswordError,
     updateProfile,
     changePassword,
     logout,
@@ -104,7 +106,9 @@ export function ProfileView() {
       <PasswordCard
         hasPassword={profile.hasPassword}
         isLoading={isLoading}
+        error={passwordError}
         onSave={changePassword}
+        onClearError={clearPasswordError}
       />
 
       <Button

@@ -4,23 +4,51 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { ChevronDown, KeyRound } from "lucide-react";
 
-import { Button, Card, Heading, Input, Text } from "@/components/ui";
+import { Alert, Button, Card, Heading, Input, Text } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
 interface PasswordCardProps {
   hasPassword: boolean;
   isLoading: boolean;
+  error: string | null;
   onSave: (password: string, confirmPassword: string) => Promise<boolean>;
+  onClearError: () => void;
 }
 
 export function PasswordCard({
   hasPassword,
   isLoading,
+  error,
   onSave,
+  onClearError,
 }: PasswordCardProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  function toggleSection() {
+    if (isOpen) {
+      onClearError();
+    }
+
+    setIsOpen((open) => !open);
+  }
+
+  function handlePasswordChange(value: string) {
+    setPassword(value);
+
+    if (error) {
+      onClearError();
+    }
+  }
+
+  function handleConfirmPasswordChange(value: string) {
+    setConfirmPassword(value);
+
+    if (error) {
+      onClearError();
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -65,7 +93,7 @@ export function PasswordCard({
           aria-expanded={isOpen}
           aria-controls="password-section"
           aria-label={isOpen ? "بستن بخش رمز عبور" : "باز کردن بخش رمز عبور"}
-          onClick={() => setIsOpen((open) => !open)}
+          onClick={toggleSection}
           className="flex size-9 shrink-0 items-center justify-center rounded-base border border-border-strong bg-surface text-text-muted transition-colors hover:border-primary hover:text-primary-strong focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus-ring"
         >
           <ChevronDown
@@ -88,7 +116,7 @@ export function PasswordCard({
             label="رمز عبور جدید"
             type="password"
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={(event) => handlePasswordChange(event.target.value)}
             autoComplete="new-password"
             leadingIcon={<KeyRound className="size-4" />}
             required
@@ -98,11 +126,15 @@ export function PasswordCard({
             label="تکرار رمز عبور جدید"
             type="password"
             value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
+            onChange={(event) =>
+              handleConfirmPasswordChange(event.target.value)
+            }
             autoComplete="new-password"
             leadingIcon={<KeyRound className="size-4" />}
             required
           />
+
+          {error ? <Alert variant="error">{error}</Alert> : null}
 
           <Button type="submit" className="w-full" isLoading={isLoading}>
             {hasPassword ? "تغییر رمز عبور" : "ثبت رمز عبور"}
