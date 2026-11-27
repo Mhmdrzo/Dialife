@@ -18,16 +18,17 @@ export class ApiError extends Error {
   }
 }
 
-/**
- * Calls a Dialife API endpoint and unwraps the shared ApiResponse envelope.
- */
-export async function apiGet<T>(
-  path: string,
-  init?: RequestInit,
-): Promise<T> {
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const headers = new Headers(init?.headers);
+
+  if (init?.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
   const response = await fetch(`${API_BASE_URL}${path}`, {
     cache: "no-store",
     ...init,
+    headers,
   });
 
   let payload: ApiResponse<T> | null = null;
@@ -47,6 +48,28 @@ export async function apiGet<T>(
   }
 
   return payload.data;
+}
+
+/**
+ * Calls a Dialife API endpoint and unwraps the shared ApiResponse envelope.
+ */
+export function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
+  return request<T>(path, { ...init, method: "GET" });
+}
+
+/**
+ * Sends JSON to a Dialife API endpoint and unwraps the shared ApiResponse envelope.
+ */
+export function apiPost<T>(
+  path: string,
+  body: unknown,
+  init?: RequestInit,
+): Promise<T> {
+  return request<T>(path, {
+    ...init,
+    method: "POST",
+    body: JSON.stringify(body),
+  });
 }
 
 export function getApiErrorMessage(error: unknown): string {

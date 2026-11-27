@@ -2,6 +2,7 @@ using Api.Services;
 using Application.Common.Auth;
 using Application.Common.Interfaces;
 using Microsoft.OpenApi;
+using System.Text.Json.Serialization;
 
 namespace InfraStructure;
 
@@ -50,7 +51,11 @@ public static class DependencyInjection
     public static IServiceCollection AddApi(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddCorsConfig();
-        services.AddControllers();
+        services
+            .AddControllers()
+            .AddJsonOptions(options =>
+                options.JsonSerializerOptions.Converters.Add(
+                    new JsonStringEnumConverter()));
         services.AddEndpointsApiExplorer();
         services.AddSwagger();
         services.AddOutputCache();

@@ -25,6 +25,10 @@ public static class DependencyInjection
             .AddJwtAuthentication(configuration)
             .AddSingletons();
 
+        services.Configure<KavenegarOptions>(
+            configuration.GetSection(KavenegarOptions.SectionName));
+        services.AddSingleton<ISmsAdapter, KavenegarSmsAdapter>();
+
         return services;
     }
 

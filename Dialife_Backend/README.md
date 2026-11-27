@@ -61,6 +61,26 @@ Health check: `http://localhost:44359/Start/Index`
 
 The education tables are created by the `AddEducationContents` migration.
 
+## Patient authentication
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `POST` | `/Patients/Register` | Register a patient and send an OTP to the mobile number |
+| `POST` | `/Patients/VerifyRegistration` | Verify the registration OTP and return a JWT |
+| `POST` | `/Patients/Login` | Sign in with national code or mobile number and password |
+| `POST` | `/Patients/RequestLoginOtp` | Send a login OTP to a registered patient |
+| `POST` | `/Patients/VerifyLoginOtp` | Verify the login OTP and return a JWT |
+| `POST` | `/Patients/SetPassword` | Set or change the password for the authenticated patient |
+| `GET` | `/Patients/GetProfile` | Get the authenticated patient's profile |
+| `POST` | `/Patients/UpdateProfile` | Update name, birth date, blood group, and address |
+
+Forgot-password recovery reuses `RequestLoginOtp` and `VerifyLoginOtp` to prove
+mobile ownership, then calls `SetPassword` with the returned token.
+
+Patient accounts are stored by the `AddPatients` migration. When Kavenegar is not
+configured, sending SMS is skipped; the current OTP store also accepts `1111` for
+local testing.
+
 ## Configuration
 
 Copy `.env.example` to `.env` and update the SQL Server, JWT and S3 credentials
