@@ -15,7 +15,6 @@
     <ProjectReference Include="..\Infrastructure.Persistance\Infrastructure.Persistance.csproj" />
     <PackageReference Include="KavenegarDotNetCore" Version="1.0.7" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
-    <PackageReference Include="AWSSDK.S3" Version="4.0.104.11" />
     <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.1.0" />
     <PackageReference Include="WolverineFx" Version="6.64.2" />
   </ItemGroup>

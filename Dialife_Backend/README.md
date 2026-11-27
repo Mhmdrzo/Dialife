@@ -28,7 +28,6 @@ Crooch backend, **without** the eventual-consistency mechanism.
 - EF Core 10 + SQL Server (NetTopologySuite)
 - Serilog
 - JWT bearer authentication
-- S3-compatible file storage (SeaweedFS in Docker)
 - Magick.NET image optimization
 - ModelContextProtocol (MCP endpoint at `/mcp`)
 
@@ -113,11 +112,11 @@ local testing.
 
 ## Configuration
 
-Copy `.env.example` to `.env` and update the SQL Server, JWT and S3 credentials
-before deploying. A local `.env` is already present for development.
+Copy `.env.example` to `.env` and update the SQL Server credentials before
+deploying. A local `.env` is already present for development.
 
-Connection strings, JWT settings, S3 settings, image optimization and the
-Kavenegar SMS provider live in `Api/appsettings.json`.
+Connection strings, JWT settings, image optimization and the Kavenegar SMS
+provider live in `Api/appsettings.json`.
 
 ## Notes
 

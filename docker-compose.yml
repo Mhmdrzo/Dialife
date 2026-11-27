@@ -1,0 +1,123 @@
+name: dialife
+
+services:
+
+  # =========================
+  # SQL Server
+  # =========================
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: dialife-sqlserver
+
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SQL_SERVER_SA_PASSWORD}
+
+    ports:
+      - "1433:1433"
+
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+
+    networks:
+      - dialife
+
+    restart: unless-stopped
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P '${SQL_SERVER_SA_PASSWORD}' -Q 'SELECT 1' || exit 1"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+
+  # =========================
+  # ASP.NET API
+  # =========================
+  api:
+    image: dialife/api:1.0.0
+
+    build:
+      context: ./Dialife_Backend
+      dockerfile: Api/Dockerfile
+
+    container_name: dialife-api
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:8080
+
+      ConnectionStrings__DialifeDbContext: "Server=sqlserver,1433;Database=Dialife;User Id=sa;Password=${SQL_SERVER_SA_PASSWORD};TrustServerCertificate=True;"
+
+    ports:
+      - "44359:8080"
+
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+    networks:
+      - dialife
+
+    restart: unless-stopped
+
+
+  # =========================
+  # Next.js Frontend
+  # =========================
+  frontend:
+    image: dialife/frontend:1.0.0
+
+    build:
+      context: ./Dialife_Frontend
+      dockerfile: Dockerfile
+      args:
+        # Baked into the browser bundle at build time. Must be reachable
+        # from the user's browser, not from inside the Docker network.
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:44359}
+
+    container_name: dialife-frontend
+
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+
+    ports:
+      - "3000:3000"
+
+    depends_on:
+      api:
+        condition: service_started
+
+    networks:
+      - dialife
+
+    restart: unless-stopped
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/ > /dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+
+# =========================
+# Volumes
+# =========================
+volumes:
+  sqlserver_data:
+
+
+# =========================
+# Network
+# =========================
+networks:
+  dialife:
+    driver: bridge
