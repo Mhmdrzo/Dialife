@@ -1,9 +1,5 @@
 import { KeyRound, Smartphone } from "lucide-react";
-import type {
-  ComponentPropsWithRef,
-  FormEventHandler,
-  ReactNode,
-} from "react";
+import type { ComponentPropsWithRef, FormEventHandler, ReactNode } from "react";
 
 import { Button, Input, Text } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -178,7 +174,7 @@ export function OtpForm({
         label="کد تایید"
         value={code}
         onChange={(event) => onCodeChange(event.target.value)}
-        placeholder="کد ۴ تا ۶ رقمی"
+        placeholder="کد ارسالی از پیامک"
         inputMode="numeric"
         autoComplete="one-time-code"
         maxLength={6}
@@ -192,11 +188,7 @@ export function OtpForm({
 
       <FormLinks>
         <FormLink onClick={onBack}>{backLabel}</FormLink>
-        <FormLink
-          tone="primary"
-          onClick={onResend}
-          disabled={isLoading}
-        >
+        <FormLink tone="primary" onClick={onResend} disabled={isLoading}>
           ارسال مجدد کد
         </FormLink>
       </FormLinks>
